@@ -1,9 +1,5 @@
 # Monitoreo API · Tickets
 
-Dashboard de monitoreo de la API de tickets de Onnet para el NOC: tiempo de respuesta,
-fallas y códigos de error por operación y operador. Sigue la estructura de Kriptonnet y el
-Design System Inelcom, con tema claro y oscuro.
-
 HTML, CSS y JavaScript sin build. La única librería es **Chart.js 4.4.6**, incluida en `js/vendor/`.
 
 ## Cómo verlo
@@ -57,19 +53,3 @@ docs/contrato-datos.md  Formato de datos que espera el dashboard
 - **Evolución de errores**: filtros de período (día, semana, mes, año) y tipo (ambos, críticos,
   negocio). Clic en la leyenda oculta un código.
 - **Tema**: interruptor claro / oscuro; la elección se guarda en el navegador.
-
-## Pendientes
-
-Marcados en el código como `TODO(dev)` (desarrollo) y `TODO(diseño)` (decisión de diseño):
-
-- Selector de rango de fechas y filtro de operadores (hoy solo visuales).
-- Paginación del modal de detalle.
-- Listado oficial de códigos de error y su clasificación (crítico / negocio).
-- Cálculo del promedio de referencia del tiempo de respuesta (30 s en la demo).
-- Texto del ítem del sidebar.
-- Logos en SVG (hoy PNG en alta resolución).
-
-## Diseño
-
-Figma "Seguimiento API" (`qVaYZZTkbgo3nWR964AgRF`): dashboard oscuro `20:110` y claro `65:34`;
-modales de detalle `101:512` / `101:578` (oscuro) y `101:328` / `101:650` (claro).
