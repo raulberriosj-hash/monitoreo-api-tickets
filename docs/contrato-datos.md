@@ -1,0 +1,137 @@
+# Contrato de datos
+
+Formato que espera el dashboard de cada fuente de datos (`js/data/mock.js` y `js/data/api.js`).
+Si el backend responde distinto, la traducción se hace en las funciones `map*` de `js/data/api.js`.
+
+Las tres funciones devuelven una Promesa:
+
+| Función | Endpoint (config) | Cuándo se llama |
+|---|---|---|
+| `getDashboard()` | `endpoints.dashboard` | Al cargar y cada `refreshSeconds` |
+| `getErrorHistory(period)` | `endpoints.history?periodo=` | Al cargar, al cambiar el período y en cada refresco |
+| `getErrorDetail(query)` | `endpoints.detail?operacion=&codigo=&tipo=` | Al abrir el modal de detalle |
+
+Convenciones: fechas `YYYY-MM-DD`, horas `HH:MM`, `generatedAt` en ISO 8601 con zona horaria.
+Los códigos de error son strings (`"500"`, `"14"`). Los conteos de error son **AccessIDs únicos**.
+
+---
+
+## 1. `getDashboard()`
+
+```json
+{
+  "meta": {
+    "date": "2026-11-11",
+    "generatedAt": "2026-11-11T15:48:31-03:00",
+    "bucketMinutes": 30,
+    "bucketStart": "00:00",
+    "referenceAvgSeconds": 30
+  },
+  "kpis": {
+    "requests": 32655,
+    "uniqueAids": 24327,
+    "success": 28188,
+    "critical": 59,
+    "criticalUniqueAids": 52
+  },
+  "operators": [
+    { "id": "tigo", "name": "Tigo", "requests": 14620, "uniqueAids": 10845,
+      "ok": 12660, "business": 1935, "critical": 25, "status": "ok" }
+  ],
+  "operations": [
+    { "id": "consulta", "name": "Consulta ticket", "requests": 18420, "uniqueAids": 15260,
+      "critical": 8, "business": 2431, "incident": false, "avg": 12.6,
+      "series": [7.1, 6.9, 7.3, "…un valor por bucket"] }
+  ],
+  "errorCodes": [
+    { "code": "500", "type": "critico", "message": "Sin proveedor asociado" },
+    { "code": "14",  "type": "negocio", "message": "Error de registro de datos" }
+  ],
+  "errors": {
+    "consulta": {
+      "tigo": { "500": 2, "504": 1, "14": 742, "9": 318 }
+    }
+  }
+}
+```
+
+### `meta`
+| Campo | Tipo | Uso |
+|---|---|---|
+| `date` | string | Día que muestran los KPIs y las tablas |
+| `generatedAt` | string ISO | Hora en que el backend generó los datos. Alimenta el indicador LIVE / DEMORADO |
+| `bucketMinutes` | número | Minutos entre puntos de `operations[].series` |
+| `bucketStart` | string | Hora del primer punto de `series` |
+| `referenceAvgSeconds` | número | Promedio de referencia. Una operación con `avg` mayor se pinta en rojo con advertencia |
+
+### `kpis`
+`requests` y `uniqueAids` (totales del día), `success` (requests exitosos), `critical` y
+`criticalUniqueAids` (críticos técnicos). El donut de éxito es `success / requests`.
+
+### `operators[]`
+| Campo | Tipo | Uso |
+|---|---|---|
+| `id` | string | Clave estable. Debe calzar con `CONFIG.operatorLogos` para mostrar el logo |
+| `name` | string | Nombre visible |
+| `requests`, `uniqueAids` | número | Pie de la tarjeta |
+| `ok`, `business`, `critical` | número | Exitosas, errores de negocio y críticos técnicos (los % se calculan sobre `requests`) |
+| `status` | `"ok"` \| `"crit"` | Pill SIN INCIDENCIA / INCIDENCIA |
+
+### `operations[]`
+| Campo | Tipo | Uso |
+|---|---|---|
+| `id`, `name` | string | Identificador y nombre visible |
+| `requests`, `uniqueAids` | número | Stat "Requests" |
+| `critical`, `business` | número | Stats "Error Crítico técnico" y "Error de Negocio" |
+| `incident` | booleano | `true` si la operación está caída o con incidencia: pill INCIDENCIA y tarjeta roja |
+| `avg` | número (s) | Tiempo de respuesta promedio de la ventana |
+| `series` | número[] (s) | Tiempo de respuesta por bucket para el sparkline |
+
+### `errorCodes[]`
+Catálogo de códigos vistos. `type` es `"critico"` (crítico técnico) o `"negocio"`.
+Define las columnas de cada tabla y las series del gráfico de evolución.
+
+### `errors`
+AccessIDs únicos por **operación → operador → código**. Las tablas suman los operadores;
+el desglose por operador queda disponible para el filtro de operadores.
+
+---
+
+## 2. `getErrorHistory(period)`
+
+`period`: `"day"` (hoy, por bucket), `"week"` (últimos 7 días), `"month"` (últimos 30 días),
+`"year"` (últimos 12 meses).
+
+```json
+{
+  "labels": ["2026-11-05", "2026-11-06", "…"],
+  "series": {
+    "500": [19, 82, "…"],
+    "14":  [3602, 3405, "…"]
+  }
+}
+```
+
+| Período | Formato de `labels` |
+|---|---|
+| `day` | `"HH:MM"` |
+| `week`, `month` | `"YYYY-MM-DD"` |
+| `year` | `"YYYY-MM"` |
+
+Cada arreglo de `series` tiene un valor por label. Un código sin datos puede omitirse.
+
+---
+
+## 3. `getErrorDetail(query)`
+
+`query` puede traer `operation` + `code` (clic en una celda) o solo `type: "critico"`
+(clic en el KPI "Crítico técnico", todas las operaciones).
+
+```json
+[
+  { "code": "500", "message": "Sin proveedor asociado", "date": "2026-11-11", "time": "15:39" }
+]
+```
+
+El dashboard ordena del más reciente al más antiguo y muestra los primeros 100.
+Pendiente: paginación, y evaluar sumar `accessId` y `operator` a cada fila.

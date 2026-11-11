@@ -1,0 +1,277 @@
+/* =========================================================
+   TOKENS
+   1) Paleta y tipografía del Design System Inelcom (nombres de Figma)
+   2) Tokens semánticos, una vez por tema. El tema se elige con
+      [data-theme="dark" | "light"] en <html>.
+   ========================================================= */
+
+/* =========================================================
+   1 · DS INELCOM
+   ========================================================= */
+:root {
+  /* --- Neutral --- */
+  --neutral-0:    #ffffff;   /* Background/Primary · Icon/Inverse */
+  --neutral-50:   #f8fbfc;
+  --neutral-100:  #f1f7f9;
+  --neutral-200:  #e3ebef;
+  --neutral-300:  #ccdae0;
+  --neutral-400:  #96acb6;
+  --neutral-500:  #6b8490;
+  --neutral-600:  #495d67;
+  --neutral-700:  #354953;
+  --neutral-800:  #1f303a;
+  --neutral-900:  #101e29;   /* Background/Inverse (barra lateral) */
+  --neutral-950:  #030c16;
+
+  /* --- Corporate --- */
+  --corporate-500: #00bfd6;
+  --corporate-700: #0a7c94;
+
+  /* --- Success --- */
+  --success-50:   #f0fdf4;
+  --success-100:  #dcfce7;
+  --success-300:  #86efac;
+  --success-400:  #4ade80;
+  --success-500:  #22c55e;
+  --success-700:  #15803d;
+  --success-800:  #166534;
+  --success-900:  #14532d;
+  --success-950:  #052e16;
+
+  /* --- Warning --- */
+  --warning-100:  #fdedc8;
+  --warning-200:  #fada8d;
+  --warning-400:  #f5a623;
+  --warning-500:  #ef8711;
+  --warning-600:  #d3630c;
+  --warning-700:  #af440e;
+
+  /* --- Error --- */
+  --error-100:    #fee2e2;
+  --error-200:    #ffc9c9;
+  --error-300:    #fda4a4;
+  --error-400:    #fa6f6f;
+  --error-500:    #f24b4b;
+  --error-600:    #de2424;
+  --error-700:    #bb1a1a;
+  --error-800:    #9b1919;
+  --error-900:    #801c1c;
+  --error-950:    #460909;
+
+  /* --- Apoyo (series de gráficos) --- */
+  --support-500:      #6c63ff;
+  --blue-support-500: #357eb2;
+
+  /* --- Tipografía DS (Inter) --- */
+  --font-sans:       Inter, system-ui, sans-serif;
+  --h3:              700 24px/1.33 var(--font-sans);   /* Heading/H3 */
+  --h3-tracking:     -0.24px;
+  --h4:              700 20px/1.4 var(--font-sans);    /* Heading/H4 */
+  --body-base:       400 16px/1.5 var(--font-sans);    /* Body/Base */
+  --body-base-bold:  700 16px/1.5 var(--font-sans);    /* Body/Base Bold */
+  --body-sm:         400 14px/1.43 var(--font-sans);   /* Body/Small */
+  --body-sm-bold:    700 14px/1.43 var(--font-sans);   /* Body/Small Bold */
+  --body-xs:         400 12px/1.33 var(--font-sans);   /* Body/XSmall */
+  --body-xs-bold:    700 12px/1.33 var(--font-sans);   /* Body/XSmall Bold */
+
+  /* --- Espaciado y forma --- */
+  --space-section:   24px;   /* separación entre todos los bloques */
+  --card-pad:        16px 24px;
+  --radius-sm:       6px;    /* etiqueta de operación */
+  --radius:          8px;    /* botones */
+  --radius-md:       12px;   /* ítem del sidebar */
+  --radius-lg:       16px;   /* tarjetas y paneles */
+  --radius-pill:     999px;
+}
+
+/* =========================================================
+   2a · TEMA OSCURO (por defecto)
+   TODO(diseño): el DS Inelcom aún no publica modo oscuro.
+   ========================================================= */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Superficies */
+  --bg:             var(--neutral-950);
+  --surface:        var(--neutral-900);
+  --surface-sunken: var(--neutral-800);
+  --topbar-bg:      var(--neutral-950);
+
+  /* Bordes */
+  --border:         var(--neutral-600);
+  --border-soft:    var(--neutral-800);
+  --border-strong:  var(--neutral-700);
+
+  /* Texto */
+  --text:        var(--neutral-100);
+  --text-2:      var(--neutral-200);
+  --text-3:      var(--neutral-400);
+  --text-muted:  var(--neutral-500);
+
+  /* Estado */
+  --ok:    var(--success-500);
+  --warn:  var(--warning-400);
+  --crit:  var(--error-400);
+
+  /* Barra superior */
+  --chip-bg:      var(--corporate-700);
+  --chip-ink:     var(--neutral-0);
+  --select-bg:    var(--neutral-900);
+  --select-border: var(--neutral-700);
+
+  /* Tarjeta de operación */
+  --op-ok-bg:       var(--success-950);
+  --op-ok-border:   var(--success-800);
+  --op-ok-value:    var(--success-500);
+  --op-crit-bg:     var(--error-950);
+  --op-crit-border: var(--error-800);
+  --op-crit-value:  var(--error-500);
+  --op-badge-bg:    rgba(255, 255, 255, .7);
+  --op-badge-ink:   var(--neutral-950);
+  --op-ink:         var(--neutral-200);
+
+  /* Badge de operador */
+  --badge-ok-bg:   var(--success-500);
+  --badge-crit-bg: var(--error-500);
+  --badge-ink:     var(--neutral-0);
+  --badge-warn-bg:  var(--warning-400);
+  --badge-warn-ink: var(--neutral-950);
+
+  /* Mapa de calor — crítico técnico (1 = menor, 4 = mayor) */
+  --heat-c1-bg: var(--error-900);  --heat-c1-fg: var(--neutral-0);
+  --heat-c2-bg: var(--error-800);  --heat-c2-fg: var(--neutral-0);
+  --heat-c3-bg: var(--error-700);  --heat-c3-fg: var(--neutral-0);
+  --heat-c4-bg: var(--error-500);  --heat-c4-fg: var(--neutral-0);
+
+  /* Mapa de calor — errores de negocio */
+  --heat-n1-bg: var(--warning-600); --heat-n1-fg: var(--neutral-0);
+  --heat-n2-bg: var(--warning-500); --heat-n2-fg: var(--neutral-0);
+  --heat-n3-bg: var(--warning-400); --heat-n3-fg: var(--neutral-0);
+
+  --heat-empty: var(--neutral-800);
+
+  /* Gráficos */
+  --grid-line:  var(--neutral-800);
+  --code-500:   var(--error-500);
+  --code-504:   var(--support-500);
+  --code-503:   var(--blue-support-500);
+  --code-14:    var(--warning-400);
+  --code-9:     var(--warning-600);
+  --code-x1:    var(--corporate-500);   /* códigos nuevos sin color asignado */
+  --code-x2:    var(--success-500);
+  --code-x3:    var(--neutral-400);
+
+  /* Tooltips (gráficos y advertencia) */
+  --tooltip-bg:     var(--neutral-800);
+  --tooltip-border: var(--neutral-600);
+  --tooltip-ink:    var(--neutral-0);
+
+  /* Modal de detalle */
+  --overlay:            rgba(3, 12, 22, .72);
+  --modal-border:       var(--neutral-600);
+  --modal-head-bg:      var(--neutral-900);
+  --modal-head-border:  var(--neutral-900);
+  --modal-title:        var(--neutral-0);
+  --modal-close-bg:     var(--neutral-900);
+  --modal-close-border: var(--neutral-0);
+  --modal-close-icon:   var(--neutral-0);
+  --modal-body-bg:      var(--neutral-950);
+  --dtable-border:      var(--neutral-600);
+  --dtable-head-bg:     var(--neutral-900);
+  --dtable-head-ink:    var(--neutral-200);
+  --dtable-row-bg:      var(--neutral-800);
+  --dtable-row-ink:     var(--neutral-0);
+  --dtable-row-border:  var(--neutral-600);
+}
+
+/* =========================================================
+   2b · TEMA CLARO
+   ========================================================= */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:             var(--neutral-50);
+  --surface:        var(--neutral-0);
+  --surface-sunken: var(--neutral-50);
+  --topbar-bg:      var(--neutral-0);
+
+  --border:         var(--neutral-300);
+  --border-soft:    var(--neutral-200);
+  --border-strong:  var(--neutral-300);
+
+  --text:        var(--neutral-800);
+  --text-2:      var(--neutral-800);
+  --text-3:      var(--neutral-600);
+  --text-muted:  var(--neutral-600);
+
+  --ok:    var(--success-700);
+  --warn:  var(--warning-700);
+  --crit:  var(--error-600);
+
+  --chip-bg:       var(--corporate-500);
+  --chip-ink:      var(--neutral-0);
+  --select-bg:     var(--neutral-0);
+  --select-border: var(--neutral-200);
+
+  --op-ok-bg:       var(--success-100);
+  --op-ok-border:   var(--success-400);
+  --op-ok-value:    var(--success-700);
+  --op-crit-bg:     var(--error-100);
+  --op-crit-border: var(--error-400);
+  --op-crit-value:  var(--error-600);
+  --op-badge-bg:    var(--success-300);
+  --op-badge-ink:   var(--neutral-800);
+  --op-ink:         var(--neutral-800);
+
+  --badge-ok-bg:   var(--success-700);
+  --badge-crit-bg: var(--error-700);
+  --badge-ink:     var(--neutral-0);
+  --badge-warn-bg:  var(--warning-700);
+  --badge-warn-ink: var(--neutral-0);
+
+  --heat-c1-bg: var(--error-100);  --heat-c1-fg: var(--neutral-800);
+  --heat-c2-bg: var(--error-200);  --heat-c2-fg: var(--neutral-800);
+  --heat-c3-bg: var(--error-400);  --heat-c3-fg: var(--neutral-0);
+  --heat-c4-bg: var(--error-500);  --heat-c4-fg: var(--neutral-0);
+
+  --heat-n1-bg: var(--warning-100); --heat-n1-fg: var(--neutral-800);
+  --heat-n2-bg: var(--warning-200); --heat-n2-fg: var(--neutral-800);
+  --heat-n3-bg: var(--warning-400); --heat-n3-fg: var(--neutral-0);
+
+  --heat-empty: var(--neutral-0);
+
+  --grid-line:  var(--neutral-200);
+  --code-500:   var(--error-500);
+  --code-504:   var(--support-500);
+  --code-503:   var(--blue-support-500);
+  --code-14:    var(--warning-400);
+  --code-9:     var(--warning-600);
+  --code-x1:    var(--corporate-500);   /* códigos nuevos sin color asignado */
+  --code-x2:    var(--success-500);
+  --code-x3:    var(--neutral-400);
+
+  --tooltip-bg:     var(--neutral-800);
+  --tooltip-border: var(--neutral-800);
+  --tooltip-ink:    var(--neutral-0);
+
+  --overlay:            rgba(16, 30, 41, .45);
+  --modal-border:       var(--neutral-200);
+  --modal-head-bg:      var(--neutral-0);
+  --modal-head-border:  var(--neutral-200);
+  --modal-title:        var(--neutral-800);
+  --modal-close-bg:     var(--neutral-0);
+  --modal-close-border: var(--neutral-200);
+  --modal-close-icon:   var(--neutral-400);
+  --modal-body-bg:      var(--neutral-100);
+  --dtable-border:      var(--neutral-300);
+  --dtable-head-bg:     var(--neutral-50);
+  --dtable-head-ink:    var(--neutral-700);
+  --dtable-row-bg:      var(--neutral-0);
+  --dtable-row-ink:     var(--neutral-700);
+  --dtable-row-border:  var(--neutral-200);
+}
+
+/* En claro, la etiqueta de la tarjeta toma el color del estado */
+:root[data-theme="light"] .op--ok   { --op-badge-bg: var(--success-300); }
+:root[data-theme="light"] .op--crit { --op-badge-bg: var(--error-300); }

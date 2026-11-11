@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoreo API · Tickets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Tema guardado, antes de pintar (evita parpadeo) -->
+  <script>
+    try {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <!-- Orden: librería → configuración → fuentes de datos → gráficos → app -->
+  <script src="js/vendor/chart.umd.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/data/mock.js" defer></script>
+  <script src="js/data/api.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===== Barra lateral ===== -->
+  <aside class="sidebar" id="sidebar" data-expanded="false">
+    <nav class="sidebar__bar" aria-label="Navegación principal">
+      <div class="sidebar__logo">
+        <img src="assets/brand/inelcom-mark.png" width="30" height="28" alt="Inelcom">
+      </div>
+      <a class="sidebar__item is-active" href="#" aria-current="page">
+        <img src="assets/icons/ic-ia.png" width="24" height="24" alt="">
+        <!-- TODO(diseño): confirmar el nombre del ítem -->
+        <span class="sidebar__label">Monitoreo API</span>
+      </a>
+    </nav>
+    <button class="sidebar__toggle" type="button" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Expandir menú">
+      <img src="assets/icons/arrow-back-ios-new.svg" width="24" height="24" alt="">
+    </button>
+  </aside>
+
+  <div class="page">
+
+    <!-- ===== Barra superior ===== -->
+    <header class="topbar">
+      <button class="select" type="button" id="range-select">
+        <span data-bind="range">Hoy</span>
+        <svg class="select__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="operator-filter">
+        <span class="operator-filter__label" id="operator-filter-label">Filtrar Operadores:</span>
+        <div class="chips" id="operator-chips" role="group" aria-labelledby="operator-filter-label"></div>
+      </div>
+
+      <div class="topbar__spacer"></div>
+
+      <!-- Frescura de los datos: LIVE / DEMORADO -->
+      <div class="live" id="live">
+        <span class="live__pill" role="status"><span class="live__dot" aria-hidden="true"></span><span id="live-label">LIVE</span></span>
+        <span class="live__ago" id="live-ago"></span>
+      </div>
+
+      <!-- Interruptor de tema -->
+      <button class="theme-switch" type="button" id="theme-toggle" role="switch" aria-checked="true" aria-label="Tema oscuro" title="Cambiar a tema claro">
+        <span class="theme-switch__label theme-switch__label--light" aria-hidden="true">Tema claro</span>
+        <span class="theme-switch__track" aria-hidden="true">
+          <span class="theme-switch__thumb"></span>
+          <svg class="theme-switch__icon theme-switch__icon--sun" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.6667 8C10.6667 9.47276 9.47276 10.6667 8 10.6667C6.52724 10.6667 5.33333 9.47276 5.33333 8C5.33333 6.52724 6.52724 5.33333 8 5.33333C9.47276 5.33333 10.6667 6.52724 10.6667 8Z"/>
+            <path d="M8 1.33333V2.66667"/>
+            <path d="M8 13.3333V14.6667"/>
+            <path d="M1.33333 8H2.66667"/>
+            <path d="M13.3333 8H14.6667"/>
+            <path d="M3.29 3.29L4.23 4.23"/>
+            <path d="M11.77 11.77L12.71 12.71"/>
+            <path d="M3.29 12.71L4.23 11.77"/>
+            <path d="M11.77 4.23L12.71 3.29"/>
+          </svg>
+          <svg class="theme-switch__icon theme-switch__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </span>
+        <span class="theme-switch__label theme-switch__label--dark" aria-hidden="true">Tema oscuro</span>
+      </button>
+    </header>
+
+    <main class="main">
+
+      <h1 class="page-title">Monitoreo API · Tickets</h1>
+
+      <div class="load-error" id="load-error" role="alert" hidden>
+        No se pudieron cargar los datos. Revisa la conexión con la API; se reintentará automáticamente.
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid--3" id="kpis"></div>
+
+      <!-- Operadores -->
+      <section class="section" aria-labelledby="t-operadores">
+        <div class="section__head">
+          <span class="icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4H6C3.7909 4 2 5.7909 2 8C2 10.2091 3.7909 12 6 12H18C20.2091 12 22 13.7909 22 16C22 18.2091 20.2091 20 18 20H10M14 4V6H20V4M14 4V2H20V4M10 20V18H4V20M10 20V22H4V20M20 4H23M4 20H1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h2 class="section__title" id="t-operadores">Operadores</h2>
+        </div>
+        <div class="grid grid--4" id="operators"></div>
+      </section>
+
+      <!-- Estado API (una tarjeta por operación) -->
+      <section class="section" aria-labelledby="t-estado">
+        <div class="section__head">
+          <span class="icon" aria-hidden="true">
+            <svg width="22.28" height="16.19" viewBox="0 0 22.28 16.19" fill="none">
+              <path opacity="0.2" d="M21.54 4.75C21.54 2.87 21.54 1.92 20.94 1.34C20.36 0.75 19.42 0.75 17.54 0.75H4.74C2.86 0.75 1.92 0.75 1.34 1.34C0.74 1.92 0.74 2.87 0.74 4.75V11.45C0.74 13.33 0.74 14.28 1.34 14.86C1.92 15.45 2.86 15.45 4.74 15.45H17.54C19.42 15.45 20.36 15.45 20.94 14.86C21.54 14.28 21.54 13.33 21.54 11.45V4.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+              <path d="M3.75 0.75H18.53C20.1869 0.75 21.53 2.09315 21.53 3.75V12.44C21.53 14.0969 20.1869 15.44 18.53 15.44H3.75C2.09315 15.44 0.75 14.0969 0.75 12.44V3.75C0.75 2.09315 2.09315 0.75 3.75 0.75Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3.49 11.55L4.01 9.45C4.79 6.31 5.18 4.74 5.96 4.74C6.74384 4.74 7.12405 6.28562 7.88207 9.3671L7.9 9.44L8.41 11.54M7.76 9.32H4.24M11.04 4.82V11.43M18.1 4.82V11.43M11.07 4.82H13.42C14.42 4.82 15.22 5.67 15.22 6.72C15.22 7.77 14.42 8.61 13.42 8.61H11.07" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h2 class="section__title" id="t-estado">Estado API</h2>
+        </div>
+        <div class="grid grid--ops" id="op-cards"></div>
+      </section>
+
+      <!-- Errores por operación × código -->
+      <section class="section" aria-labelledby="t-errores">
+        <div class="section__head">
+          <span class="icon" aria-hidden="true">
+            <svg width="22" height="20.4692" viewBox="0 0 22 20.4692" fill="none">
+              <path d="M13 17C16.771 17 18.657 17 19.828 15.828C20.999 14.656 21 12.771 21 9C21 5.229 21 3.343 19.828 2.172C18.656 1.001 16.771 1 13 1H9C5.229 1 3.343 1 2.172 2.172C1.001 3.344 1 5.229 1 9C1 12.771 1 14.657 2.172 15.828C2.825 16.482 3.7 16.771 5 16.898" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 17C11.764 17 10.402 17.5 9.159 18.145L9.15389 18.1477C7.1593 19.1829 6.16158 19.7007 5.67 19.37C5.178 19.039 5.271 18.015 5.458 15.966L5.5 15.5M8.879 6.879L11 9M11 9L13.121 11.121M11 9L13.121 6.879M11 9L8.879 11.121" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h2 class="section__title" id="t-errores">Errores API x código de error</h2>
+          <span class="section__sub">Haz click en una celda para ver detalles</span>
+        </div>
+        <div class="grid grid--ops" id="error-tables"></div>
+      </section>
+
+      <!-- Evolución de errores -->
+      <section class="section" aria-labelledby="t-evolucion">
+        <div class="section__head">
+          <span class="icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M20.8125 18.5625H4.6875V3.9375C4.6875 3.83437 4.60312 3.75 4.5 3.75H3.1875C3.08437 3.75 3 3.83437 3 3.9375V20.0625C3 20.1656 3.08437 20.25 3.1875 20.25H20.8125C20.9156 20.25 21 20.1656 21 20.0625V18.75C21 18.6469 20.9156 18.5625 20.8125 18.5625ZM6.75 16.6875H8.0625C8.16563 16.6875 8.25 16.6031 8.25 16.5V13.125C8.25 13.0219 8.16563 12.9375 8.0625 12.9375H6.75C6.64687 12.9375 6.5625 13.0219 6.5625 13.125V16.5C6.5625 16.6031 6.64687 16.6875 6.75 16.6875ZM10.3125 16.6875H11.625C11.7281 16.6875 11.8125 16.6031 11.8125 16.5V9C11.8125 8.89687 11.7281 8.8125 11.625 8.8125H10.3125C10.2094 8.8125 10.125 8.89687 10.125 9V16.5C10.125 16.6031 10.2094 16.6875 10.3125 16.6875ZM13.875 16.6875H15.1875C15.2906 16.6875 15.375 16.6031 15.375 16.5V10.8281C15.375 10.725 15.2906 10.6406 15.1875 10.6406H13.875C13.7719 10.6406 13.6875 10.725 13.6875 10.8281V16.5C13.6875 16.6031 13.7719 16.6875 13.875 16.6875ZM17.4375 16.6875H18.75C18.8531 16.6875 18.9375 16.6031 18.9375 16.5V7.125C18.9375 7.02187 18.8531 6.9375 18.75 6.9375H17.4375C17.3344 6.9375 17.25 7.02187 17.25 7.125V16.5C17.25 16.6031 17.3344 16.6875 17.4375 16.6875Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <h2 class="section__title" id="t-evolucion">Evolución de errores</h2>
+          <span class="section__sub">· por código en el tiempo</span>
+        </div>
+        <div class="panel">
+          <div class="panel__filters">
+            <label class="filter-select">
+              <span class="filter-select__key">Filtrar:</span>
+              <select id="period-select" aria-label="Período del gráfico"></select>
+              <svg class="filter-select__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </label>
+            <label class="filter-select">
+              <span class="filter-select__key">Tipo:</span>
+              <select id="type-select" aria-label="Tipo de error"></select>
+              <svg class="filter-select__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </label>
+          </div>
+          <div class="chart-box"><canvas id="errors-chart"></canvas></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal de detalle de errores ===== -->
+<dialog class="modal" id="error-modal" aria-labelledby="error-modal-title">
+  <div class="modal__head">
+    <div>
+      <h2 class="modal__title" id="error-modal-title"></h2>
+      <p class="modal__context" id="error-modal-context"></p>
+    </div>
+    <button class="modal__close" type="button" id="error-modal-close" aria-label="Cerrar">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M12 4L8 8M8 8L4 12M8 8L4 4M8 8L12 12" stroke="currentColor" stroke-width="1.33333"/>
+      </svg>
+    </button>
+  </div>
+  <div class="modal__body" id="error-modal-body"></div>
+</dialog>
+</body>
+</html>
