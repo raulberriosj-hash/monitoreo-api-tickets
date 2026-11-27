@@ -51,6 +51,16 @@ Los códigos de error son strings (`"500"`, `"14"`). Los conteos de error son **
     "consulta": {
       "tigo": { "500": 2, "504": 1, "14": 742, "9": 318 }
     }
+  },
+  "automation": {
+    "status": "error",
+    "lastRun": "2026-11-27T14:36:59-03:00",
+    "steps": [
+      { "name": "Recepción de la llamada (U Contact)", "status": "ok", "time": "14:36:59" },
+      { "name": "Captura de datos (RPA)", "status": "error", "time": "14:37:33",
+        "error": { "code": "RPA-TIMEOUT", "message": "No se encontró el formulario de ingreso del ticket después de 30 s de espera." } },
+      { "name": "Envío de correo", "status": "pending" }
+    ]
   }
 }
 ```
@@ -94,6 +104,19 @@ Define las columnas de cada tabla y las series del gráfico de evolución.
 ### `errors`
 AccessIDs únicos por **operación → operador → código**. Las tablas suman los operadores;
 el desglose por operador queda disponible para el filtro de operadores.
+
+### `automation`
+Estado de la automatización: alimenta la caja "Automatización" y su modal con el paso a paso.
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `status` | `"ok"` \| `"error"` | Estado general: "Operativa" o "Con falla" (la caja se pone roja) |
+| `lastRun` | string ISO | Inicio de la última ejecución |
+| `steps[]` | arreglo | Un elemento por paso, **en el orden en que se ejecutan** |
+| `steps[].name` | string | Nombre del paso |
+| `steps[].status` | `"ok"` \| `"error"` \| `"pending"` | `"pending"` = no se ejecutó (por ejemplo, porque falló un paso anterior) |
+| `steps[].time` | string `HH:MM:SS` | Hora en que terminó el paso; se omite si no se ejecutó |
+| `steps[].error` | objeto \| null | Solo en el paso que falló: `code` y `message` con el error específico |
 
 ---
 

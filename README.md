@@ -46,6 +46,9 @@ docs/contrato-datos.md  Formato de datos que espera el dashboard
 - **Indicador LIVE**: muestra la antigüedad de los datos (`meta.generatedAt`). Con más de
   2 ciclos sin datos nuevos cambia a **DEMORADO** (ámbar). En la demo, `index.html?simular=demorado`
   muestra ese estado.
+- **Automatización**: caja junto a los KPIs con el estado general ("Operativa" / "Con falla", en rojo).
+  Al hacer clic muestra el paso a paso de la última ejecución y el error específico del paso que falló.
+  Los pasos actuales son de ejemplo. En la demo, `index.html?simular=automatizacion-ok` la muestra sin fallas.
 - **Estado API**: cada tarjeta va en verde, salvo que la operación tenga incidencia
   (pill INCIDENCIA) o su promedio supere `meta.referenceAvgSeconds` (ícono de advertencia con tooltip).
 - **Detalle de errores**: clic en una celda de las tablas o en el KPI "Crítico técnico" abre el modal

@@ -79,7 +79,19 @@
       errorCodes: raw.errorCodes.map(function (c) {
         return { code: String(c.code), type: c.type, message: c.message };   // type: 'critico' | 'negocio'
       }),
-      errors: raw.errors                                    // { operación: { operador: { código: AccessIDs } } }
+      errors: raw.errors,                                   // { operación: { operador: { código: AccessIDs } } }
+      automation: {
+        status:  raw.automation.status,                     // 'ok' | 'error'
+        lastRun: raw.automation.lastRun,                    // ISO 8601 de la última ejecución
+        steps: raw.automation.steps.map(function (s) {     // en el orden en que se ejecutan
+          return {
+            name:   s.name,
+            status: s.status,                               // 'ok' | 'error' | 'pending' (no se ejecutó)
+            time:   s.time,                                 // 'HH:MM:SS' (vacío si no se ejecutó)
+            error:  s.error ? { code: String(s.error.code), message: s.error.message } : null
+          };
+        })
+      }
     };
   }
 
@@ -103,7 +115,7 @@
 
   /* ---------- Validación mínima (avisa en consola si falta algo) ---------- */
   function check(data) {
-    const missing = ['meta', 'kpis', 'operators', 'operations', 'errorCodes', 'errors']
+    const missing = ['meta', 'kpis', 'operators', 'operations', 'errorCodes', 'errors', 'automation']
       .filter(function (k) { return data[k] == null; });
     if (missing.length) console.warn('[api] Faltan campos en el dashboard:', missing.join(', '));
     if (isNaN(Date.parse(data.meta && data.meta.generatedAt))) console.warn('[api] meta.generatedAt no es una fecha ISO válida');

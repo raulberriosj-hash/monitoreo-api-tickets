@@ -8,8 +8,9 @@
    Implementa la misma interfaz que js/data/api.js;
    el formato de cada respuesta está en docs/contrato-datos.md.
 
-   ?simular=demorado en la URL deja los datos "viejos" para
-   mostrar el estado DEMORADO del indicador LIVE.
+   Opciones de demo en la URL (se combinan con coma):
+     ?simular=demorado          datos "viejos" → indicador DEMORADO
+     ?simular=automatizacion-ok automatización sin fallas
    ========================================================= */
 (function () {
 
@@ -254,8 +255,44 @@
     });
   }
 
+  /* ---------- Automatización ----------
+     TODO(diseño): pasos de ejemplo hasta tener el flujo completo. */
+  const simulate = function (name) { return new RegExp('[?&,=]' + name + '(?![\\w-])').test(location.search); };
+  const AUTOMATION_STEPS = [
+    'Recepción de la llamada (U Contact)',
+    'Captura de datos (RPA)',
+    'Envío de correo',
+    'Gateway Inelcom',
+    'API consulta Onnet',
+    'API disponibilidad Onnet'
+  ];
+  const FAILED_STEP = 1;                                   // índice del paso que falla en la demo
+
+  function automation() {
+    const ok = simulate('automatizacion-ok');
+    const start = new Date(Date.now() - 50 * 1000);        // última ejecución: hace ~50 s
+    const time = function (offset) {
+      const d = new Date(start.getTime() + offset * 1000);
+      return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    };
+    return {
+      status: ok ? 'ok' : 'error',
+      lastRun: start.toISOString(),
+      steps: AUTOMATION_STEPS.map(function (name, i) {
+        if (ok || i < FAILED_STEP) return { name: name, status: 'ok', time: time(i * 4) };
+        if (i === FAILED_STEP) {
+          return {
+            name: name, status: 'error', time: time(i * 4 + 30),
+            error: { code: 'RPA-TIMEOUT', message: 'No se encontró el formulario de ingreso del ticket después de 30 s de espera.' }
+          };
+        }
+        return { name: name, status: 'pending' };
+      })
+    };
+  }
+
   /* ---------- Interfaz pública ---------- */
-  const stale = /[?&]simular=demorado\b/.test(location.search);
+  const stale = simulate('demorado');
   const staleSince = new Date(Date.now() - (window.CONFIG.refreshSeconds * 2 + 35) * 1000).toISOString();
   const clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
@@ -275,7 +312,8 @@
         operators: operators,
         operations: operations,
         errorCodes: errorCodes,
-        errors: errors
+        errors: errors,
+        automation: automation()
       }));
     },
 

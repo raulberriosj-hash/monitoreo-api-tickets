@@ -294,6 +294,10 @@ button { font: inherit; color: inherit; }
 .kpi--action { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
 .kpi--action:hover { border-color: var(--crit); }
 .kpi--action:focus-visible { outline: 2px solid var(--chip-bg); outline-offset: 2px; }
+/* Automatización con falla: la caja entera en rojo */
+.kpi--fail { background: var(--op-crit-bg); border-color: var(--op-crit-border); }
+.kpi--fail .kpi__value { color: var(--op-crit-value); }
+.kpi--fail .kpi__sub { color: var(--op-ink); }
 
 /* ===== Tarjeta de operador ===== */
 .operator { gap: 8px; }
@@ -540,6 +544,25 @@ button.errtable__cell:hover { outline: 2px solid var(--text); outline-offset: -2
 .dtable td { background: var(--dtable-row-bg); color: var(--dtable-row-ink); }
 .dtable tr:last-child td { border-bottom: none; }
 .dtable__code { font-weight: 700; }
+
+/* Paso a paso de la automatización */
+.dtable__num { width: 48px; font-weight: 700; }
+.dtable__row--pending td { color: var(--text-muted); }
+.dtable__row--error td { font-weight: 700; }
+.dtable__row--detail td { padding-top: 0; }
+.dtable tr:has(+ .dtable__row--detail) td { border-bottom: none; }
+.step-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.step-status--ok      { color: var(--ok); }
+.step-status--error   { color: var(--crit); }
+.step-status--pending { color: var(--text-muted); font-weight: 400; }
+.step-error {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--op-crit-border);
+  background: var(--op-crit-bg);
+  color: var(--text);
+  font: var(--body-sm);
+}
 
 /* ===== Responsivo ===== */
 @media (max-width: 720px) {

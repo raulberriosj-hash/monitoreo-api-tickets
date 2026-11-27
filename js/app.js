@@ -99,9 +99,69 @@
       '<button class="card kpi kpi--action" type="button" id="kpi-critical">' +
         '<span class="card__label">Crítico técnico</span>' +
         '<span class="kpi__value is-crit">' + fmt(k.critical) + '</span>' +
-        '<span class="kpi__sub">' + fmt(k.criticalUniqueAids) + ' AccessIDs únicos · clic para el detalle</span></button>';
+        '<span class="kpi__sub">' + fmt(k.criticalUniqueAids) + ' AccessIDs únicos · clic para el detalle</span></button>' +
+
+      automationCard(d.automation);
 
     C.donut($('#kpi-donut'), k.success, k.requests, animate);
+  }
+
+  /* ---------- Automatización ----------
+     Una caja con el estado general; al hacer clic, el paso a paso
+     de la última ejecución con el error específico. */
+  function automationCard(a) {
+    if (!a) return '';
+    const failed = a.steps.filter(function (s) { return s.status === 'error'; })[0];
+    const okCount = a.steps.filter(function (s) { return s.status === 'ok'; }).length;
+    const error = a.status !== 'ok';
+    return '<button class="card kpi kpi--action' + (error ? ' kpi--fail' : '') + '" type="button" id="kpi-automation">' +
+      '<span class="card__label">Automatización</span>' +
+      '<span class="kpi__value ' + (error ? 'is-crit' : 'is-ok') + '">' + (error ? 'Con falla' : 'Operativa') + '</span>' +
+      '<span class="kpi__sub">' +
+        (failed ? 'Falla en: ' + esc(failed.name) : okCount + ' de ' + a.steps.length + ' pasos OK') +
+        ' · clic para el detalle</span></button>';
+  }
+
+  const STEP_STATUS = {
+    ok:      { label: 'OK',           icon: '<path d="M20 6 9 17l-5-5"/>' },
+    error:   { label: 'Error',        icon: '<path d="M18 6 6 18M6 6l12 12"/>' },
+    pending: { label: 'No ejecutado', icon: '<path d="M5 12h14"/>' }
+  };
+
+  function openAutomationModal() {
+    const a = state.data && state.data.automation;
+    if (!a) return;
+    const failedIndex = a.steps.findIndex(function (s) { return s.status === 'error'; });
+    const last = new Date(a.lastRun);
+    const when = pad(last.getDate()) + '-' + pad(last.getMonth() + 1) + '-' + last.getFullYear() + ' ' +
+      pad(last.getHours()) + ':' + pad(last.getMinutes());
+
+    const rows = a.steps.map(function (s, i) {
+      const st = STEP_STATUS[s.status] || STEP_STATUS.pending;
+      let html = '<tr class="dtable__row--' + esc(s.status) + '">' +
+        '<td class="dtable__num">' + (i + 1) + '</td>' +
+        '<td>' + esc(s.name) + '</td>' +
+        '<td><span class="step-status step-status--' + esc(s.status) + '">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + st.icon + '</svg>' +
+          st.label + '</span></td>' +
+        '<td>' + (s.time ? esc(s.time) : '—') + '</td></tr>';
+      if (s.error) {
+        html += '<tr class="dtable__row--detail"><td></td><td colspan="3">' +
+          '<div class="step-error"><strong>' + esc(s.error.code) + '</strong> · ' + esc(s.error.message) + '</div></td></tr>';
+      }
+      return html;
+    }).join('');
+
+    openModal(
+      'Detalle de la automatización',
+      'Última ejecución: ' + when + ' · ' + (failedIndex > -1
+        ? 'falla en el paso ' + (failedIndex + 1) + ' de ' + a.steps.length
+        : 'todos los pasos OK'),
+      '<table class="dtable">' +
+        '<thead><tr><th scope="col">#</th><th scope="col">Paso</th><th scope="col">Estado</th><th scope="col">Hora</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>'
+    );
   }
 
   /* ---------- Operadores ---------- */
@@ -265,12 +325,18 @@
   /* ---------- Modal de detalle ---------- */
   const MODAL_MAX_ROWS = 100;   // TODO(dev): reemplazar el tope por paginación
 
-  function openErrorModal(type, query, context) {
+  function openModal(title, context, bodyHtml) {
     const dlg = $('#error-modal');
-    $('#error-modal-title').textContent = type === 'critico' ? 'Detalle Errores Críticos Técnicos' : 'Detalle Errores de Negocio';
+    $('#error-modal-title').textContent = title;
     $('#error-modal-context').textContent = context;
-    $('#error-modal-body').innerHTML = '<p class="modal__note">Cargando…</p>';
+    $('#error-modal-body').innerHTML = bodyHtml;
     if (!dlg.open) dlg.showModal();
+    $('#error-modal-body').scrollTop = 0;
+  }
+
+  function openErrorModal(type, query, context) {
+    openModal(type === 'critico' ? 'Detalle Errores Críticos Técnicos' : 'Detalle Errores de Negocio',
+      context, '<p class="modal__note">Cargando…</p>');
 
     DS.getErrorDetail(query).then(function (rows) {
       rows.sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
@@ -359,6 +425,7 @@
 
     $('#kpis').addEventListener('click', function (e) {
       if (e.target.closest('#kpi-critical')) openErrorModal('critico', { type: 'critico' }, 'Todas las operaciones');
+      if (e.target.closest('#kpi-automation')) openAutomationModal();
     });
     $('#error-tables').addEventListener('click', function (e) {
       const cell = e.target.closest('button[data-op][data-code]');
