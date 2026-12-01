@@ -11,6 +11,9 @@
    Opciones de demo en la URL (se combinan con coma):
      ?simular=demorado          datos "viejos" → indicador DEMORADO
      ?simular=automatizacion-ok automatización sin fallas
+     ?simular=ivr-caido         IVR caído
+     ?simular=enlaces-ok        Movistar y GTD operativos
+     ?simular=enlaces-caidos    Movistar y GTD caídos (sin conexión)
    ========================================================= */
 (function () {
 
@@ -291,6 +294,40 @@
     };
   }
 
+  /* ---------- IVR ---------- */
+  const MIN = 60 * 1000;
+  function ivr() {
+    const now = Date.now();
+    const down = simulate('ivr-caido');
+    return {
+      status: down ? 'down' : 'up',
+      since: new Date(down ? now - 96 * MIN : now - (3 * 24 * 60 + 5 * 60) * MIN).toISOString(),
+      lastCheck: new Date(now - 12000).toISOString()
+    };
+  }
+
+  /* ---------- Enlaces de internet ----------
+     Dos enlaces que son respaldo uno del otro. En la demo, Movistar está
+     caído y la conexión la sostiene GTD. */
+  const LINKS = [{ id: 'movistar', name: 'Movistar' }, { id: 'gtd', name: 'GTD' }];
+  function links() {
+    const now = Date.now();
+    const bothUp = simulate('enlaces-ok');
+    const bothDown = simulate('enlaces-caidos');
+    const r = seeded(Math.floor(now / 30000) + 7);
+    return LINKS.map(function (l, i) {
+      const down = bothDown || (!bothUp && l.id === 'movistar');
+      return {
+        id: l.id,
+        name: l.name,
+        status: down ? 'down' : 'up',
+        latencyMs: down ? null : Math.round(8 + 30 * r()),
+        since: new Date(down ? now - (23 + i * 4) * MIN : now - (2 + i) * 24 * 60 * MIN).toISOString(),
+        lastCheck: new Date(now - Math.round(5000 + 20000 * r())).toISOString()
+      };
+    });
+  }
+
   /* ---------- Interfaz pública ---------- */
   const stale = simulate('demorado');
   const staleSince = new Date(Date.now() - (window.CONFIG.refreshSeconds * 2 + 35) * 1000).toISOString();
@@ -313,7 +350,9 @@
         operations: operations,
         errorCodes: errorCodes,
         errors: errors,
-        automation: automation()
+        automation: automation(),
+        ivr: ivr(),
+        links: links()
       }));
     },
 

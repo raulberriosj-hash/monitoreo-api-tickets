@@ -45,6 +45,9 @@
   --warning-500:  #ef8711;
   --warning-600:  #d3630c;
   --warning-700:  #af440e;
+  --warning-800:  #8f3411;
+  --warning-900:  #752c12;
+  --warning-950:  #431505;
 
   /* --- Error --- */
   --error-100:    #fee2e2;
@@ -138,6 +141,19 @@
   --badge-warn-bg:  var(--warning-400);
   --badge-warn-ink: var(--neutral-950);
 
+  /* Tarjetas clickeables (hover): un paso de la escala del DS */
+  --card-hover-bg:          var(--neutral-800);   /* sobre --surface neutral-900 */
+  --card-hover-border:      var(--neutral-400);
+  --card-fail-hover-bg:     var(--error-900);     /* sobre --op-crit-bg error-950 */
+  --card-fail-hover-border: var(--error-500);
+
+  /* Tarjeta en advertencia (p. ej. un enlace caído): misma lógica que la roja */
+  --card-warn-bg:           var(--warning-950);
+  --card-warn-border:       var(--warning-800);
+  --card-warn-value:        var(--warning-400);
+  --card-warn-hover-bg:     var(--warning-900);
+  --card-warn-hover-border: var(--warning-500);
+
   /* Mapa de calor — crítico técnico (1 = menor, 4 = mayor) */
   --heat-c1-bg: var(--error-900);  --heat-c1-fg: var(--neutral-0);
   --heat-c2-bg: var(--error-800);  --heat-c2-fg: var(--neutral-0);
@@ -229,6 +245,17 @@
   --badge-ink:     var(--neutral-0);
   --badge-warn-bg:  var(--warning-700);
   --badge-warn-ink: var(--neutral-0);
+
+  --card-hover-bg:          var(--neutral-100);   /* sobre --surface neutral-0 */
+  --card-hover-border:      var(--neutral-500);
+  --card-fail-hover-bg:     var(--error-200);     /* sobre --op-crit-bg error-100 */
+  --card-fail-hover-border: var(--error-500);
+
+  --card-warn-bg:           var(--warning-100);
+  --card-warn-border:       var(--warning-400);
+  --card-warn-value:        var(--warning-700);
+  --card-warn-hover-bg:     var(--warning-200);
+  --card-warn-hover-border: var(--warning-500);
 
   --heat-c1-bg: var(--error-100);  --heat-c1-fg: var(--neutral-800);
   --heat-c2-bg: var(--error-200);  --heat-c2-fg: var(--neutral-800);

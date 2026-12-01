@@ -46,9 +46,19 @@ docs/contrato-datos.md  Formato de datos que espera el dashboard
 - **Indicador LIVE**: muestra la antigüedad de los datos (`meta.generatedAt`). Con más de
   2 ciclos sin datos nuevos cambia a **DEMORADO** (ámbar). En la demo, `index.html?simular=demorado`
   muestra ese estado.
-- **Automatización**: caja junto a los KPIs con el estado general ("Operativa" / "Con falla", en rojo).
-  Al hacer clic muestra el paso a paso de la última ejecución y el error específico del paso que falló.
-  Los pasos actuales son de ejemplo. En la demo, `index.html?simular=automatizacion-ok` la muestra sin fallas.
+- **Estado de la plataforma**: primera fila, sobre las métricas. Tres cajas con ícono que se ven tranquilas
+  cuando todo está bien (punto verde) y se ponen rojas si hay un problema. Todas abren su detalle (flecha ›):
+  - **Automatización**: "Operativa" / "Con falla". El detalle muestra el paso a paso de la última
+    ejecución y el error específico del paso que falló.
+  - **IVR**: "Operativo" / "Caído" (con la contingencia: operar por MicroSIP). El detalle muestra solo datos
+    generales: estado, desde cuándo, última verificación y, si está caído, la contingencia. Se ampliará
+    cuando se defina cómo se monitorea el IVR.
+  - **Enlaces**: los dos enlaces de internet, Movistar y GTD, respaldo uno del otro. Neutra si ambos están
+    operativos ("2 de 2 operativos"), **amarilla** si cae uno ("Movistar caído") y **roja** si caen los dos
+    ("Movistar y GTD caídos"). El detalle es una tabla con ambos: estado, latencia, desde cuándo y última verificación.
+
+  Los pasos de la automatización son de ejemplo. En la demo (Movistar caído por defecto) se combinan con coma:
+  `?simular=automatizacion-ok`, `?simular=ivr-caido`, `?simular=enlaces-ok`, `?simular=enlaces-caidos`.
 - **Estado API**: cada tarjeta va en verde, salvo que la operación tenga incidencia
   (pill INCIDENCIA) o su promedio supere `meta.referenceAvgSeconds` (ícono de advertencia con tooltip).
 - **Detalle de errores**: clic en una celda de las tablas o en el KPI "Crítico técnico" abre el modal

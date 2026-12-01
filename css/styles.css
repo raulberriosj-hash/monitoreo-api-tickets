@@ -291,13 +291,53 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
 }
 /* KPI que abre el detalle */
-.kpi--action { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
-.kpi--action:hover { border-color: var(--crit); }
+.kpi--action {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.kpi--action:hover {
+  background: var(--card-hover-bg);
+  border-color: var(--card-hover-border);
+}
 .kpi--action:focus-visible { outline: 2px solid var(--chip-bg); outline-offset: 2px; }
 /* Automatización con falla: la caja entera en rojo */
 .kpi--fail { background: var(--op-crit-bg); border-color: var(--op-crit-border); }
 .kpi--fail .kpi__value { color: var(--op-crit-value); }
 .kpi--fail .kpi__sub { color: var(--op-ink); }
+.kpi--action.kpi--fail:hover {
+  background: var(--card-fail-hover-bg);
+  border-color: var(--card-fail-hover-border);
+}
+.grid[hidden] { display: none; }
+
+/* Advertencia: amarillo (p. ej. operando con el enlace de respaldo) */
+.kpi--warn { background: var(--card-warn-bg); border-color: var(--card-warn-border); }
+.kpi--warn .kpi__value { color: var(--card-warn-value); }
+.kpi--warn .kpi__sub { color: var(--op-ink); }
+.kpi--action.kpi--warn:hover {
+  background: var(--card-warn-hover-bg);
+  border-color: var(--card-warn-hover-border);
+}
+
+/* Cabecera de tarjeta clickeable: ícono, etiqueta y flecha */
+.kpi__head { display: flex; align-items: center; gap: 8px; }
+.kpi__icon { flex-shrink: 0; color: var(--text-muted); }
+.kpi__go {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-muted);
+  transition: transform .15s ease, color .15s ease;
+}
+.kpi--action:hover .kpi__go { color: var(--text); transform: translateX(2px); }
+.kpi--fail .kpi__icon,
+.kpi--fail .kpi__go { color: var(--op-crit-value); }
+.kpi--warn .kpi__icon,
+.kpi--warn .kpi__go { color: var(--card-warn-value); }
+@media (prefers-reduced-motion: reduce) { .kpi--action:hover .kpi__go { transform: none; } }
+
+/* Estado en orden: tranquilo, sin competir con las métricas */
+.kpi__state { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font: var(--body-base-bold); color: var(--text); }
+.kpi__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
 
 /* ===== Tarjeta de operador ===== */
 .operator { gap: 8px; }
@@ -508,6 +548,7 @@ button.errtable__cell:hover { outline: 2px solid var(--text); outline-offset: -2
 }
 .modal__title { margin: 0; font: var(--h3); letter-spacing: var(--h3-tracking); color: var(--modal-title); }
 .modal__context { margin: 4px 0 0; font: var(--body-sm); color: var(--text-muted); }
+.modal__context:empty { display: none; }
 .modal__close {
   flex-shrink: 0;
   width: 30px; height: 30px;
@@ -555,6 +596,10 @@ button.errtable__cell:hover { outline: 2px solid var(--text); outline-offset: -2
 .step-status--ok      { color: var(--ok); }
 .step-status--error   { color: var(--crit); }
 .step-status--pending { color: var(--text-muted); font-weight: 400; }
+/* Resumen dentro de un modal (IVR) */
+.dlist { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; }
+.dlist__item dt { font: var(--body-xs-bold); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.dlist__item dd { margin: 4px 0 0; font: var(--body-sm); color: var(--text); }
 .step-error {
   padding: 10px 12px;
   border-radius: var(--radius);

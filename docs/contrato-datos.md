@@ -61,7 +61,18 @@ Los códigos de error son strings (`"500"`, `"14"`). Los conteos de error son **
         "error": { "code": "RPA-TIMEOUT", "message": "No se encontró el formulario de ingreso del ticket después de 30 s de espera." } },
       { "name": "Envío de correo", "status": "pending" }
     ]
-  }
+  },
+  "ivr": {
+    "status": "up",
+    "since": "2026-11-28T10:58:00-03:00",
+    "lastCheck": "2026-12-01T15:58:42-03:00"
+  },
+  "links": [
+    { "id": "movistar", "name": "Movistar", "status": "down", "latencyMs": null,
+      "since": "2026-12-01T15:31:00-03:00", "lastCheck": "2026-12-01T15:53:55-03:00" },
+    { "id": "gtd", "name": "GTD", "status": "up", "latencyMs": 27,
+      "since": "2026-11-28T15:54:00-03:00", "lastCheck": "2026-12-01T15:53:43-03:00" }
+  ]
 }
 ```
 
@@ -117,6 +128,38 @@ Estado de la automatización: alimenta la caja "Automatización" y su modal con 
 | `steps[].status` | `"ok"` \| `"error"` \| `"pending"` | `"pending"` = no se ejecutó (por ejemplo, porque falló un paso anterior) |
 | `steps[].time` | string `HH:MM:SS` | Hora en que terminó el paso; se omite si no se ejecutó |
 | `steps[].error` | objeto \| null | Solo en el paso que falló: `code` y `message` con el error específico |
+
+### `ivr`
+Alimenta la caja "IVR" y su detalle. Por ahora solo datos generales: todavía no está definido cómo se monitorea.
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `status` | `"up"` \| `"down"` | "Operativo" o "Caído" (la caja se pone roja y muestra la contingencia, `CONFIG.ivrFallback`) |
+| `since` | string ISO | Desde cuándo está en el estado actual |
+| `lastCheck` | string ISO | Última verificación |
+
+### `links`
+Los enlaces de internet: hoy **Movistar y GTD**, respaldo uno del otro. El estado de la caja "Enlaces" lo
+calcula el dashboard:
+
+| Situación | Caja | Texto |
+|---|---|---|
+| Todos `"up"` | Neutra (punto verde) | "2 de 2 operativos" |
+| Alguno `"down"` | Amarilla | "Movistar caído" · "Hace 23 min · 1 de 2 operativos" |
+| Todos `"down"` | Roja | "Movistar y GTD caídos" · "Sin conexión a internet · 0 de 2 operativos" |
+
+El dashboard no asume cuál es el enlace principal: siempre nombra el que está caído.
+
+El detalle es una tabla con ambos enlaces: estado, latencia, desde cuándo y última verificación.
+El código funciona con cualquier cantidad de enlaces, pero los textos están pensados para dos.
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `id`, `name` | string | Identificador y nombre visible |
+| `status` | `"up"` \| `"down"` | Estado del enlace |
+| `latencyMs` | número \| null | Latencia de la última verificación (null si está caído) |
+| `since` | string ISO | Desde cuándo está en el estado actual |
+| `lastCheck` | string ISO | Última verificación |
 
 ---
 

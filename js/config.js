@@ -44,5 +44,8 @@ window.CONFIG = {
     '14':  '--code-14',
     '9':   '--code-9'
   },
-  codeFallbackColors: ['--code-x1', '--code-x2', '--code-x3']
+  codeFallbackColors: ['--code-x1', '--code-x2', '--code-x3'],
+
+  // Qué hacer si el IVR está caído (se muestra en su detalle)
+  ivrFallback: 'Operar por MicroSIP'
 };

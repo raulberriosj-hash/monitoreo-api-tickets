@@ -91,7 +91,22 @@
             error:  s.error ? { code: String(s.error.code), message: s.error.message } : null
           };
         })
-      }
+      },
+      ivr: {
+        status:    raw.ivr.status,                          // 'up' | 'down'
+        since:     raw.ivr.since,                           // ISO: desde cuándo está en ese estado
+        lastCheck: raw.ivr.lastCheck                        // ISO de la última verificación
+      },
+      links: raw.links.map(function (l) {                  // cualquier cantidad de enlaces
+        return {
+          id:        l.id,
+          name:      l.name,
+          status:    l.status,                              // 'up' | 'down'
+          latencyMs: l.latencyMs,                           // null si está caído
+          since:     l.since,                               // ISO: desde cuándo está en ese estado
+          lastCheck: l.lastCheck                            // ISO de la última verificación
+        };
+      })
     };
   }
 
@@ -115,7 +130,7 @@
 
   /* ---------- Validación mínima (avisa en consola si falta algo) ---------- */
   function check(data) {
-    const missing = ['meta', 'kpis', 'operators', 'operations', 'errorCodes', 'errors', 'automation']
+    const missing = ['meta', 'kpis', 'operators', 'operations', 'errorCodes', 'errors', 'automation', 'ivr', 'links']
       .filter(function (k) { return data[k] == null; });
     if (missing.length) console.warn('[api] Faltan campos en el dashboard:', missing.join(', '));
     if (isNaN(Date.parse(data.meta && data.meta.generatedAt))) console.warn('[api] meta.generatedAt no es una fecha ISO válida');

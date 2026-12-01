@@ -33,6 +33,30 @@
   const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const dmy = function (iso) { const p = iso.split('-'); return p[2] + '-' + p[1] + '-' + p[0]; };
 
+  // Fechas ISO del backend → hora local
+  function clock(iso, seconds) {
+    const d = new Date(iso);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + (seconds ? ':' + pad(d.getSeconds()) : '');
+  }
+  function dateTime(iso) {
+    const d = new Date(iso);
+    return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + clock(iso);
+  }
+  // Hora si es de hoy; fecha y hora si es de otro día
+  function stamp(iso) {
+    return new Date(iso).toDateString() === new Date().toDateString() ? clock(iso) : dateTime(iso);
+  }
+  function since(iso) {
+    const s = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+    if (s < 60) return s + ' s';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+    const days = Math.floor(h / 24);
+    return days + (days === 1 ? ' día' : ' días') + (h % 24 ? ' ' + (h % 24) + ' h' : '');
+  }
+
   function bucketTime(meta, i) {
     const start = meta.bucketStart.split(':').map(Number);
     const mins = start[0] * 60 + start[1] + i * meta.bucketMinutes;
@@ -97,29 +121,60 @@
         '</div></div>' +
 
       '<button class="card kpi kpi--action" type="button" id="kpi-critical">' +
-        '<span class="card__label">Crítico técnico</span>' +
+        cardHead('', 'Crítico técnico') +
         '<span class="kpi__value is-crit">' + fmt(k.critical) + '</span>' +
-        '<span class="kpi__sub">' + fmt(k.criticalUniqueAids) + ' AccessIDs únicos · clic para el detalle</span></button>' +
-
-      automationCard(d.automation);
+        '<span class="kpi__sub">' + fmt(k.criticalUniqueAids) + ' AccessIDs únicos</span></button>';
 
     C.donut($('#kpi-donut'), k.success, k.requests, animate);
   }
 
-  /* ---------- Automatización ----------
-     Una caja con el estado general; al hacer clic, el paso a paso
-     de la última ejecución con el error específico. */
+  /* ---------- Estado de la plataforma ----------
+     Tres cajas: automatización, IVR y enlaces. Cada una se pone roja si
+     hay un problema y al hacer clic abre su detalle. */
+  function renderStatus(d) {
+    const html = automationCard(d.automation) + ivrCard(d.ivr) + linksCard(d.links);
+    $('#status').hidden = !html;
+    $('#status').innerHTML = html;
+  }
+
+  // Íconos de las cajas de estado (trazo 24 px, currentColor).
+  // TODO(diseño): reemplazar por los del DS si existen equivalentes.
+  const STATUS_ICONS = {
+    automation: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+    ivr: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    links: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>'
+  };
+
+  // Cabecera de una tarjeta clickeable: ícono (opcional), etiqueta y flecha
+  function cardHead(icon, label) {
+    return '<span class="kpi__head">' +
+      (icon ? '<svg class="kpi__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + STATUS_ICONS[icon] + '</svg>' : '') +
+      '<span class="card__label">' + label + '</span>' +
+      '<svg class="kpi__go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+    '</span>';
+  }
+
+  // tone: 'ok' → valor tranquilo (texto normal + punto verde);
+  //       'warn' → caja amarilla y valor grande; 'crit' → caja roja y valor grande.
+  function statusCard(id, icon, label, tone, value, extra, sub) {
+    const cls = tone === 'crit' ? ' kpi--fail' : tone === 'warn' ? ' kpi--warn' : '';
+    return '<button class="card kpi kpi--action' + cls + '" type="button" id="' + id + '">' +
+      cardHead(icon, label) +
+      (tone === 'ok'
+        ? '<span class="kpi__state"><span class="kpi__dot" aria-hidden="true"></span>' + value + '</span>'
+        : '<span class="kpi__value">' + value + '</span>') +
+      extra +
+      '<span class="kpi__sub">' + sub + '</span></button>';
+  }
+
+  /* Automatización: paso a paso de la última ejecución con el error específico */
   function automationCard(a) {
     if (!a) return '';
     const failed = a.steps.filter(function (s) { return s.status === 'error'; })[0];
     const okCount = a.steps.filter(function (s) { return s.status === 'ok'; }).length;
     const error = a.status !== 'ok';
-    return '<button class="card kpi kpi--action' + (error ? ' kpi--fail' : '') + '" type="button" id="kpi-automation">' +
-      '<span class="card__label">Automatización</span>' +
-      '<span class="kpi__value ' + (error ? 'is-crit' : 'is-ok') + '">' + (error ? 'Con falla' : 'Operativa') + '</span>' +
-      '<span class="kpi__sub">' +
-        (failed ? 'Falla en: ' + esc(failed.name) : okCount + ' de ' + a.steps.length + ' pasos OK') +
-        ' · clic para el detalle</span></button>';
+    return statusCard('kpi-automation', 'automation', 'Automatización', error ? 'crit' : 'ok', error ? 'Con falla' : 'Operativa', '',
+      failed ? 'Falla en: ' + esc(failed.name) : okCount + ' de ' + a.steps.length + ' pasos OK');
   }
 
   const STEP_STATUS = {
@@ -132,9 +187,7 @@
     const a = state.data && state.data.automation;
     if (!a) return;
     const failedIndex = a.steps.findIndex(function (s) { return s.status === 'error'; });
-    const last = new Date(a.lastRun);
-    const when = pad(last.getDate()) + '-' + pad(last.getMonth() + 1) + '-' + last.getFullYear() + ' ' +
-      pad(last.getHours()) + ':' + pad(last.getMinutes());
+    const when = dateTime(a.lastRun);
 
     const rows = a.steps.map(function (s, i) {
       const st = STEP_STATUS[s.status] || STEP_STATUS.pending;
@@ -162,6 +215,86 @@
         '<tbody>' + rows + '</tbody>' +
       '</table>'
     );
+  }
+
+  function stateTag(ok, okText, downText) {
+    const st = STEP_STATUS[ok ? 'ok' : 'error'];
+    return '<span class="step-status step-status--' + (ok ? 'ok' : 'error') + '">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + st.icon + '</svg>' +
+      (ok ? okText : downText) + '</span>';
+  }
+
+  /* IVR: solo datos generales (estado, desde cuándo, última verificación).
+     TODO(diseño): ampliar el detalle cuando se defina cómo se monitorea el IVR. */
+  function ivrCard(ivr) {
+    if (!ivr) return '';
+    const down = ivr.status !== 'up';
+    return statusCard('kpi-ivr', 'ivr', 'IVR', down ? 'crit' : 'ok', down ? 'Caído' : 'Operativo', '',
+      down ? 'Caído hace ' + since(ivr.since) + ' · ' + esc(CFG.ivrFallback)
+           : 'Última verificación ' + clock(ivr.lastCheck, true));
+  }
+
+  function openIvrModal() {
+    const ivr = state.data && state.data.ivr;
+    if (!ivr) return;
+    const down = ivr.status !== 'up';
+    openModal('Detalle del IVR', '',
+      '<dl class="dlist">' +
+        '<div class="dlist__item"><dt>Estado</dt><dd>' + stateTag(!down, 'Operativo', 'Caído') + '</dd></div>' +
+        '<div class="dlist__item"><dt>' + (down ? 'Caído desde' : 'Operativo desde') + '</dt><dd>' + dateTime(ivr.since) + '</dd></div>' +
+        '<div class="dlist__item"><dt>Última verificación</dt><dd>' + clock(ivr.lastCheck, true) + '</dd></div>' +
+        (down ? '<div class="dlist__item"><dt>Contingencia</dt><dd>' + esc(CFG.ivrFallback) + '</dd></div>' : '') +
+      '</dl>');
+  }
+
+  /* Enlaces de internet (Movistar y GTD, respaldo uno del otro):
+     todos arriba → neutro · alguno caído → amarillo · todos caídos → rojo, sin conexión.
+     No se asume cuál es el principal: se nombra el que está caído. */
+  function linksState(links) {
+    const up = links.filter(function (l) { return l.status === 'up'; });
+    const down = links.filter(function (l) { return l.status !== 'up'; });
+    const names = function (list) {
+      return list.map(function (l) { return esc(l.name); }).join(list.length === 2 ? ' y ' : ', ');
+    };
+    return {
+      up: up, down: down, names: names,
+      tone: !down.length ? 'ok' : up.length ? 'warn' : 'crit'
+    };
+  }
+
+  function linksCard(links) {
+    if (!links || !links.length) return '';
+    const st = linksState(links);
+    const count = st.up.length + ' de ' + links.length + ' operativos';
+    const value = st.tone === 'ok' ? count
+      : st.down.length === 1 ? st.names(st.down) + ' caído'
+      : st.names(st.down) + ' caídos';
+    const sub = st.tone === 'ok' ? st.names(st.up) + ' en línea'
+      : st.tone === 'warn' ? 'Hace ' + since(st.down[0].since) + ' · ' + count
+      : 'Sin conexión a internet · ' + count;
+    return statusCard('kpi-links', 'links', 'Enlaces', st.tone, value, '', sub);
+  }
+
+  function openLinksModal() {
+    const links = state.data && state.data.links;
+    if (!links || !links.length) return;
+    const st = linksState(links);
+
+    const rows = links.map(function (l) {
+      const ok = l.status === 'up';
+      return '<tr class="dtable__row--' + (ok ? 'ok' : 'error') + '">' +
+        '<td><strong>' + esc(l.name) + '</strong></td>' +
+        '<td>' + stateTag(ok, 'Operativo', 'Caído') + '</td>' +
+        '<td>' + (l.latencyMs != null ? fmt(l.latencyMs) + ' ms' : '—') + '</td>' +
+        '<td>' + stamp(l.since) + '</td>' +
+        '<td>' + clock(l.lastCheck, true) + '</td></tr>';
+    }).join('');
+
+    openModal('Detalle de enlaces', st.up.length + ' de ' + links.length + ' operativos',
+      '<table class="dtable">' +
+        '<thead><tr><th scope="col">Enlace</th><th scope="col">Estado</th><th scope="col">Latencia</th><th scope="col">Desde</th><th scope="col">Última verificación</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>');
   }
 
   /* ---------- Operadores ---------- */
@@ -374,6 +507,7 @@
     state.data = d;
     renderTopbar(d);
     renderKpis(d, animate);
+    renderStatus(d);
     renderOperators(d);
     renderOpCards(d, animate);
     renderErrorTables(d);
@@ -425,7 +559,11 @@
 
     $('#kpis').addEventListener('click', function (e) {
       if (e.target.closest('#kpi-critical')) openErrorModal('critico', { type: 'critico' }, 'Todas las operaciones');
+    });
+    $('#status').addEventListener('click', function (e) {
       if (e.target.closest('#kpi-automation')) openAutomationModal();
+      if (e.target.closest('#kpi-ivr')) openIvrModal();
+      if (e.target.closest('#kpi-links')) openLinksModal();
     });
     $('#error-tables').addEventListener('click', function (e) {
       const cell = e.target.closest('button[data-op][data-code]');
